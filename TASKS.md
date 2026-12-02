@@ -17,7 +17,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done
 ## Phase 1 — Inventory and money tracking
 
 - [x] Set up the project and get a blank app opening in the PC browser
-- [ ] Publish the app (GitHub Pages) and install it on my phone
+- [x] Publish the app to GitHub Pages: https://marielabkt.github.io/flower-cad/
+- [ ] Install it on my phone from that address and try it with real flowers
 - [x] Add an item: take a photo, type the details
 - [x] Inventory list with photos, grouped into Flowers / Receptacles / Foam
 - [x] Record a purchase (bunches, stems per bunch, price per bunch, tax rate) and work out cost per stem / per block including tax

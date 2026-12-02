@@ -18,6 +18,10 @@ The app is an **installable web app** (PWA): it runs in Chrome on Android, insta
 
 Needs Node.js and Git installed on the PC. No Android Studio until the Play Store step.
 
+## Publishing
+
+The app is served from https://marielabkt.github.io/flower-cad/. To publish a new version, run `npm run deploy`: it builds the app and pushes the result to the `gh-pages` branch, which GitHub Pages serves. Installed copies pick up the new version by themselves the next time they are opened with internet. Publishing only sends the app's code; inventory data never leaves the device.
+
 ## Folder layout
 
 ```
