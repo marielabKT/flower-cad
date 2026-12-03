@@ -94,6 +94,30 @@ export async function deleteItem(id: string): Promise<void> {
   });
 }
 
+/** Stores an item's cut-out (its photo with the background removed), replacing any earlier one. */
+export async function saveCutout(id: string, cutout: Blob): Promise<void> {
+  await db.transaction('rw', db.items, db.images, async () => {
+    const item = await db.items.get(id);
+    if (!item) throw new Error('That item no longer exists.');
+    const cutoutId = newId();
+    await db.images.add({ id: cutoutId, blob: cutout });
+    if (item.cutoutId) await db.images.delete(item.cutoutId);
+    await db.items.put({ ...item, cutoutId });
+  });
+}
+
+/** Deletes an item's cut-out. Its original photo is kept. */
+export async function removeCutout(id: string): Promise<void> {
+  await db.transaction('rw', db.items, db.images, async () => {
+    const item = await db.items.get(id);
+    if (!item?.cutoutId) return;
+    await db.images.delete(item.cutoutId);
+    const next = { ...item };
+    delete next.cutoutId;
+    await db.items.put(next);
+  });
+}
+
 export function listItems(): Promise<Item[]> {
   return db.items.orderBy('name').toArray();
 }

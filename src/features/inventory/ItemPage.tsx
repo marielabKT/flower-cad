@@ -46,7 +46,17 @@ export function ItemPage() {
       </div>
       <h1>{item.name}</h1>
       {summary && <p className="muted">{summary}</p>}
-      <ItemPhoto imageId={item.photoId} alt={item.name} large />
+      <ItemPhoto
+        imageId={item.cutoutId ?? item.photoId}
+        alt={item.name}
+        large
+        cutout={item.cutoutId !== undefined}
+      />
+      {item.photoId && (
+        <Link to={`/inventory/${item.id}/cutout`} className="button wide">
+          {item.cutoutId ? 'Change cut-out' : 'Make cut-out'}
+        </Link>
+      )}
       {item.details.notes && <p>{item.details.notes}</p>}
 
       <dl className="stats">

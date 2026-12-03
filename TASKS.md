@@ -31,9 +31,10 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Phase 2 — Scanning
 
-- [ ] Camera capture inside the app
-- [ ] Remove the photo background so the flower/vase becomes a clean cut-out
-- [ ] Crop and straighten the cut-out
+- [x] Camera capture: "Take photo" opens the phone's own camera
+- [x] Remove the photo background so the flower/vase becomes a clean cut-out
+- [x] Crop and straighten the cut-out (trimmed automatically; turn and straighten by hand)
+- [ ] Touch-up brush to erase or restore parts the automatic cut-out got wrong
 - [ ] (Optional) AI suggests the flower name from the photo
 
 ## Phase 3 — Design canvas

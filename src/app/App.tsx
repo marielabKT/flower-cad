@@ -6,6 +6,7 @@ import { InventoryPage } from '../features/inventory/InventoryPage';
 import { DesignsPage } from '../features/designer/DesignsPage';
 import { SpendingPage } from '../features/costing/SpendingPage';
 import { BackupPage } from '../features/backup/BackupPage';
+import { CutoutPage } from '../features/scan/CutoutPage';
 
 const tabs = [
   { to: '/inventory', label: 'Inventory' },
@@ -23,6 +24,7 @@ export function App() {
           <Route path="/inventory/new" element={<AddItemPage />} />
           <Route path="/inventory/:itemId" element={<ItemPage />} />
           <Route path="/inventory/:itemId/edit" element={<EditItemPage />} />
+          <Route path="/inventory/:itemId/cutout" element={<CutoutPage />} />
           <Route path="/inventory/:itemId/purchase" element={<PurchasePage />} />
           <Route path="/inventory/:itemId/purchase/:purchaseId" element={<PurchasePage />} />
           <Route path="/designs" element={<DesignsPage />} />

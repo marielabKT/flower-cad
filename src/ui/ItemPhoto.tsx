@@ -38,12 +38,15 @@ export function ItemPhoto({
   imageId,
   alt,
   large = false,
+  cutout = false,
 }: {
   imageId?: string;
   alt: string;
   large?: boolean;
+  /** The image has a see-through background, so show all of it instead of cropping to fill. */
+  cutout?: boolean;
 }) {
-  const className = large ? 'photo-large' : 'thumb';
+  const className = (large ? 'photo-large' : 'thumb') + (cutout ? ' cutout' : '');
   const url = useBlobUrl(useStoredImage(imageId));
 
   return url ? (

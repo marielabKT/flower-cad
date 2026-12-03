@@ -11,7 +11,7 @@ The app is an **installable web app** (PWA): it runs in Chrome on Android, insta
 | Storage | IndexedDB through Dexie | On-phone database that holds photos as well as records, works offline |
 | Design canvas | Konva (react-konva) | Drag, resize, rotate, and layer images with touch |
 | Install + offline | vite-plugin-pwa | Makes the site installable and usable without internet |
-| Background removal | On-device library, chosen in Phase 2 | No internet or per-scan cost |
+| Background removal | @imgly/background-removal (on-device) | Photos never leave the phone and there is no per-scan cost. Downloads its 80 MB model once, then works offline. Licensed AGPL: free while this app's code stays public; selling a closed-source version would need a paid licence from IMG.LY or a different library |
 | Tests | Vitest | Checks the cost calculations |
 | Hosting | GitHub Pages | Free, and gives the HTTPS address the camera and install need |
 | Play Store (later) | Capacitor | Wraps the same code as a real Android app |

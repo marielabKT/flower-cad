@@ -56,7 +56,11 @@ export function InventoryPage() {
                 {group.map((item) => (
                   <li key={item.id}>
                     <Link to={`/inventory/${item.id}`} className="item-row">
-                      <ItemPhoto imageId={item.photoId} alt="" />
+                      <ItemPhoto
+                        imageId={item.cutoutId ?? item.photoId}
+                        alt=""
+                        cutout={item.cutoutId !== undefined}
+                      />
                       <div>
                         <div className="item-name">{item.name}</div>
                         <div className="muted small">
