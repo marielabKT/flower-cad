@@ -35,7 +35,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] Remove the photo background so the flower/vase becomes a clean cut-out
 - [x] Crop and straighten the cut-out (trimmed automatically; turn and straighten by hand)
 - [x] Measure an item in inches from its photo, using a reference object of known size
-- [x] Crop tool on the measuring screen: zoom in on the item and reference to place the dots more exactly
+- [x] Crop tool on the measuring screen: save the boxed item as its picture for designs, so it is drawn at its measured size without a cut-out
 - [x] Measure with the camera (AR ruler): built, but only tested against a stand-in on the PC
 - [ ] Try the AR ruler on my Samsung S26 against a tape measure and report how close it is
 - [ ] Touch-up brush to erase or restore parts the automatic cut-out got wrong

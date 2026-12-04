@@ -42,69 +42,44 @@ export function roundToTenth(inches: number): number {
   return Math.round(inches * 10) / 10;
 }
 
-/** A part of a photo to look at, as fractions of its width and height, each from 0 to 1. */
-export interface Crop {
+/** A part of a photo, as fractions of its width and height, each from 0 to 1. */
+export interface Box {
   x: number;
   y: number;
   width: number;
   height: number;
 }
 
-/** The whole photo. */
-export const WHOLE_PHOTO: Crop = { x: 0, y: 0, width: 1, height: 1 };
-
-/** A crop no smaller than this on either side, so it can always be seen and dragged. */
-export const MIN_CROP_SIDE = 0.05;
-
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-/**
- * The crop between two dragged corners, whichever way round they are. A crop thinner than
- * `MIN_CROP_SIDE` on a side is widened to it, kept inside the photo.
- */
-export function cropFromCorners(a: Point, b: Point): Crop {
-  const side = (from: number, to: number) => {
-    let start = clamp01(Math.min(from, to));
-    let length = clamp01(Math.max(from, to)) - start;
-    if (length < MIN_CROP_SIDE) {
-      length = MIN_CROP_SIDE;
-      start = Math.min(start, 1 - MIN_CROP_SIDE);
-    }
-    return { start, length };
-  };
-  const horizontal = side(a.x, b.x);
-  const vertical = side(a.y, b.y);
-  return { x: horizontal.start, y: vertical.start, width: horizontal.length, height: vertical.length };
-}
-
-/**
- * The crop that just takes in every given spot, with a margin around them, so the handles start
- * inside it. Falls back to the whole photo when there are no spots.
- */
-export function cropAround(points: Point[], margin = 0.06): Crop {
-  if (points.length === 0) return WHOLE_PHOTO;
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  return cropFromCorners(
-    { x: Math.min(...xs) - margin, y: Math.min(...ys) - margin },
-    { x: Math.max(...xs) + margin, y: Math.max(...ys) + margin },
-  );
-}
-
-/** Where a spot on the whole photo falls within the crop, as fractions of the crop. */
-export function toCropped(point: Point, crop: Crop): Point {
-  return { x: (point.x - crop.x) / crop.width, y: (point.y - crop.y) / crop.height };
-}
-
-/** The spot on the whole photo that a fraction of the crop points at. */
-export function fromCropped(point: Point, crop: Crop): Point {
-  return { x: crop.x + point.x * crop.width, y: crop.y + point.y * crop.height };
-}
-
-/** The nearest spot inside the crop, so a handle never ends up where it cannot be seen. */
-export function clampToCrop(point: Point, crop: Crop): Point {
+/** The box between two dragged corners, whichever way round they are, kept inside the photo. */
+export function boxFromCorners(a: Point, b: Point): Box {
+  const left = clamp01(Math.min(a.x, b.x));
+  const top = clamp01(Math.min(a.y, b.y));
   return {
-    x: Math.min(crop.x + crop.width, Math.max(crop.x, point.x)),
-    y: Math.min(crop.y + crop.height, Math.max(crop.y, point.y)),
+    x: left,
+    y: top,
+    width: clamp01(Math.max(a.x, b.x)) - left,
+    height: clamp01(Math.max(a.y, b.y)) - top,
+  };
+}
+
+/**
+ * The whole pixels a box covers on a photo of the given size, at least one pixel each way, so
+ * the photo can be cropped to it. Returns null when the box has no area.
+ */
+export function boxPixels(
+  box: Box,
+  imageWidth: number,
+  imageHeight: number,
+): { x: number; y: number; width: number; height: number } | null {
+  if (!(box.width > 0) || !(box.height > 0)) return null;
+  const x = Math.min(imageWidth - 1, Math.floor(box.x * imageWidth));
+  const y = Math.min(imageHeight - 1, Math.floor(box.y * imageHeight));
+  return {
+    x,
+    y,
+    width: Math.max(1, Math.min(imageWidth - x, Math.round((box.x + box.width) * imageWidth) - x)),
+    height: Math.max(1, Math.min(imageHeight - y, Math.round((box.y + box.height) * imageHeight) - y)),
   };
 }

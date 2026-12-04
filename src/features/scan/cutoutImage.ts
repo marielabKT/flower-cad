@@ -1,4 +1,5 @@
 import { fitWithin, opaqueBounds, rotatedSize } from '../../domain/cutout';
+import { boxPixels, type Box } from '../../domain/measure';
 
 const MAX_SIDE = 1024;
 
@@ -51,6 +52,28 @@ export async function finishCutout(removed: Blob, degrees: number): Promise<Blob
         fitted.width,
         fitted.height,
       );
+    return await toBlob(output);
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Cuts the boxed part out of a photo, as a picture for the design canvas: just the item, so it
+ * is drawn at its measured size, with the background still in. Shrunk like a cut-out.
+ */
+export async function cropPhoto(photo: Blob, box: Box): Promise<Blob> {
+  const bitmap = await createImageBitmap(photo, { imageOrientation: 'from-image' });
+  try {
+    const pixels = boxPixels(box, bitmap.width, bitmap.height);
+    if (!pixels) throw new Error('The box has no size.');
+    const fitted = fitWithin(pixels.width, pixels.height, MAX_SIDE);
+    const output = document.createElement('canvas');
+    output.width = fitted.width;
+    output.height = fitted.height;
+    output
+      .getContext('2d')!
+      .drawImage(bitmap, pixels.x, pixels.y, pixels.width, pixels.height, 0, 0, fitted.width, fitted.height);
     return await toBlob(output);
   } finally {
     bitmap.close();
