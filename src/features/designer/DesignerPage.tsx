@@ -127,6 +127,8 @@ function Designer({
   const [draft, setDraftState] = useState<Piece[] | null>(null);
   const draftRef = useRef<Piece[] | null>(null);
   const [selectedId, setSelectedState] = useState<string | null>(null);
+  /** Whether the selected piece's delete question is open. */
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const selectedRef = useRef<string | null>(null);
   const [view, setViewState] = useState<DesignView>('front');
   const viewRef = useRef<DesignView>('front');
@@ -175,6 +177,7 @@ function Designer({
   function select(id: string | null) {
     selectedRef.current = id;
     setSelectedState(id);
+    setConfirmingDelete(false);
   }
   function showView(next: DesignView) {
     commitDraft();
@@ -643,14 +646,32 @@ function Designer({
             <button
               type="button"
               className="button danger-outline"
-              onClick={() => {
-                apply((pieces) => removePiece(pieces, selected.id));
-                select(null);
-              }}
+              disabled={confirmingDelete}
+              onClick={() => setConfirmingDelete(true)}
             >
               Delete
             </button>
           </div>
+          {confirmingDelete && (
+            <div className="confirm" role="alertdialog" aria-label={`Delete ${selectedItem.name}`}>
+              <p>Take this {selectedItem.name} off the {viewLabels[view].toLowerCase()}? Undo brings it back.</p>
+              <div className="field-row">
+                <button type="button" className="button" onClick={() => setConfirmingDelete(false)}>
+                  Keep it
+                </button>
+                <button
+                  type="button"
+                  className="button danger"
+                  onClick={() => {
+                    apply((pieces) => removePiece(pieces, selected.id));
+                    select(null);
+                  }}
+                >
+                  Yes, delete
+                </button>
+              </div>
+            </div>
+          )}
           <p className="hint">
             Bring forward puts this piece on top of the ones it overlaps. Send back puts it behind them.
           </p>
