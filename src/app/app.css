@@ -648,6 +648,13 @@ h2 + .hint {
   border-color: #ffffff;
 }
 
+.stage-bar .button.icon {
+  width: 44px;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
 .stage-bar .button.danger-outline {
   color: #b3261e;
 }

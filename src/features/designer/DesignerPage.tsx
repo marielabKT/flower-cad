@@ -89,6 +89,8 @@ type Gesture =
   | { type: 'pinch'; id: string; startDistance: number; startAngle: number; scale: number; rotation: number };
 
 /** A finger has to travel this far, in canvas units, before a touch counts as a drag and not a tap. */
+/** Degrees per tap of the turn buttons: fine enough to tilt a stem, few enough taps to a quarter turn. */
+const TURN_STEP = 15;
 const DRAG_THRESHOLD = 10;
 /** How far from a solid part of a picture a tap still counts as touching it, in canvas units. */
 const TOUCH_REACH = 20;
@@ -620,6 +622,22 @@ function Designer({
             ) : (
               <>
                 <span className="stage-bar-text">{selectedItem.name}</span>
+                <button
+                  type="button"
+                  className="button icon"
+                  aria-label="Turn left"
+                  onClick={() => apply((pieces) => changePiece(pieces, selected.id, { rotation: selected.rotation - TURN_STEP }))}
+                >
+                  ⟲
+                </button>
+                <button
+                  type="button"
+                  className="button icon"
+                  aria-label="Turn right"
+                  onClick={() => apply((pieces) => changePiece(pieces, selected.id, { rotation: selected.rotation + TURN_STEP }))}
+                >
+                  ⟳
+                </button>
                 <button
                   type="button"
                   className="button"
