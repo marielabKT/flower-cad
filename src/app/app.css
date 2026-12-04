@@ -524,3 +524,494 @@ h2 + .hint {
     animation: none;
   }
 }
+
+.item-list.spaced {
+  margin-top: 16px;
+}
+
+.designer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.designer h2 {
+  margin: 12px 0 -4px;
+}
+
+.designer .hint {
+  margin: 0;
+}
+
+.design-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.button.grow {
+  flex: 1;
+}
+
+/* The canvas. Its pieces are placed in percentages, so the design scales with the screen. */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 1250;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  /* A faint grid, one square per 5 inches: 200 of the canvas's 1000 by 1250 units. */
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, #eef0ee 1px, transparent 1px),
+    linear-gradient(to bottom, #eef0ee 1px, transparent 1px);
+  background-size: 20% 16%;
+  overflow: hidden;
+  /* Fingers on the canvas move pieces; they must not scroll or zoom the page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: #66736b;
+}
+
+.piece {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The canvas decides which piece a finger is on, by what is actually visible there. */
+  pointer-events: none;
+}
+
+.piece img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.piece.selected {
+  outline: 2px dashed #2f6b4f;
+  outline-offset: 2px;
+}
+
+.piece:focus-visible {
+  outline: 3px solid #2f6b4f;
+}
+
+.piece-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  border-radius: 8px;
+  background: #e2efe6;
+  color: #1f2a24;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+}
+
+.piece-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 720px;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0;
+  background: var(--bg);
+}
+
+.sheet h2 {
+  margin: 20px 0 8px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.sheet h2.sheet-title {
+  margin: 0;
+  font-size: 1.2rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.sheet .hint {
+  margin: 4px 0 0;
+}
+
+.link.plain {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.item-row.pick {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.view-tabs .segment {
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: 0.9rem;
+}
+
+.view-tabs .count {
+  margin-left: 4px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.cost-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.cost-total strong {
+  font-size: 1.5rem;
+}
+
+.warning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdf0d5;
+  color: #6b4a00;
+}
+
+.item-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.stepper .button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.stepper output {
+  min-width: 32px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.struck {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.confirm.calm {
+  border-color: var(--accent);
+}
+
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plain-list .short {
+  color: #8a1f14;
+}
+
+.plain-list .short .muted {
+  color: inherit;
+}
+
+.stage.locked {
+  touch-action: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+  .plain-list .short {
+    color: #f2b8b5;
+  }
+}
+
+.designer .scale-note {
+  margin: -6px 0 0;
+  font-size: 0.8rem;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reference-word {
+  color: #a35a00;
+}
+
+.item-word {
+  color: var(--accent);
+}
+
+.measure-frame {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  line-height: 0;
+  background: var(--surface);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.measure-frame img {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.measure-frame svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.measure-frame .item-box {
+  fill: rgba(47, 107, 79, 0.15);
+  stroke: #2f6b4f;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.measure-frame .reference-line {
+  stroke: #f29d1f;
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A large area to grab, with a small ring marking the exact spot so the finger does not hide it. */
+.handle {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.handle::after {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55);
+}
+
+.handle.reference::after {
+  background: #f29d1f;
+}
+
+.handle.item::after {
+  background: #2f6b4f;
+}
+
+.handle:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: -6px;
+}
+
+.steps li + li {
+  margin-top: 2px;
+}
+
+/* The camera measuring screen. It is laid over the live camera picture, so it has no background. */
+.ar-overlay {
+  display: none;
+}
+
+.ar-overlay.active {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: transparent;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.ar-overlay svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ar-line {
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+}
+
+.ar-dot {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #f29d1f;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+/* The aiming circle in the middle of the screen: grey until a surface is found, then green. */
+.ar-aim {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 4px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.ar-aim::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.ar-aim.found {
+  border-color: #4ade80;
+}
+
+.ar-top,
+.ar-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.ar-top {
+  top: 0;
+  align-items: center;
+  padding-top: calc(16px + env(safe-area-inset-top));
+}
+
+.ar-top p {
+  flex: 1;
+  margin: 0;
+}
+
+.ar-bottom {
+  bottom: 0;
+  flex-direction: column;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.ar-reading {
+  min-height: 2.6rem;
+  font-size: 2.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ar-kept {
+  margin: 0;
+  text-align: center;
+  opacity: 0.9;
+}

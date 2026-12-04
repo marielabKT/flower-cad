@@ -78,8 +78,8 @@ function ItemForm({ item, designs = 0 }: { item?: Item; designs?: number }) {
     }
     const details = {
       color: kind === 'flower' ? color.trim() || undefined : undefined,
-      widthIn: kind === 'flower' ? undefined : parseSize(width),
-      heightIn: kind === 'flower' ? undefined : parseSize(height),
+      widthIn: parseSize(width),
+      heightIn: parseSize(height),
       depthIn: kind === 'foam' ? parseSize(depth) : undefined,
       notes: notes.trim() || undefined,
     };
@@ -149,13 +149,15 @@ function ItemForm({ item, designs = 0 }: { item?: Item; designs?: number }) {
         </label>
       )}
 
-      {kind !== 'flower' && (
-        <div className="field-row">
-          <SizeField label="Width (in)" value={width} onChange={setWidth} />
-          <SizeField label="Height (in)" value={height} onChange={setHeight} />
-          {kind === 'foam' && <SizeField label="Depth (in)" value={depth} onChange={setDepth} />}
-        </div>
-      )}
+      <div className="field-row">
+        <SizeField label="Width (in)" value={width} onChange={setWidth} />
+        <SizeField label="Height (in)" value={height} onChange={setHeight} />
+        {kind === 'foam' && <SizeField label="Depth (in)" value={depth} onChange={setDepth} />}
+      </div>
+      <p className="hint">
+        Optional. {kind === 'flower' ? 'For a flower, height is the whole stem as pictured. ' : ''}
+        Items with a size are drawn to scale in your designs.
+      </p>
 
       {kind === 'receptacle' && (
         <label className="check">

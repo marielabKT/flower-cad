@@ -1,5 +1,5 @@
 import { unitForKind } from '../domain/items';
-import type { Item, ItemDetails, ItemKind } from '../domain/types';
+import type { Arrangement, Item, ItemDetails, ItemKind } from '../domain/types';
 import { db } from './db';
 import { newId } from './ids';
 
@@ -68,11 +68,13 @@ export async function updateItem(id: string, changes: NewItem): Promise<void> {
   });
 }
 
-/** How many designs have this item placed in them. */
+const usesItem = (id: string) => (arrangement: Arrangement) =>
+  arrangement.pieces.some((piece) => piece.itemId === id) ||
+  (arrangement.extras ?? []).some((extra) => extra.itemId === id);
+
+/** How many designs use this item, drawn on a view or listed as an extra. */
 export function countDesignsUsing(id: string): Promise<number> {
-  return db.arrangements
-    .filter((arrangement) => arrangement.pieces.some((piece) => piece.itemId === id))
-    .count();
+  return db.arrangements.filter(usesItem(id)).count();
 }
 
 /**
@@ -83,14 +85,29 @@ export async function deleteItem(id: string): Promise<void> {
   await db.transaction('rw', [db.items, db.images, db.purchases, db.arrangements], async () => {
     const item = await db.items.get(id);
     if (!item) return;
-    await db.arrangements
-      .filter((arrangement) => arrangement.pieces.some((piece) => piece.itemId === id))
-      .modify((arrangement) => {
-        arrangement.pieces = arrangement.pieces.filter((piece) => piece.itemId !== id);
-      });
+    await db.arrangements.filter(usesItem(id)).modify((arrangement) => {
+      arrangement.pieces = arrangement.pieces.filter((piece) => piece.itemId !== id);
+      arrangement.extras = (arrangement.extras ?? []).filter((extra) => extra.itemId !== id);
+    });
     await db.purchases.where('itemId').equals(id).delete();
     await db.images.bulkDelete([item.photoId, item.cutoutId].filter((imageId) => imageId !== undefined));
     await db.items.delete(id);
+  });
+}
+
+/**
+ * Records an item's measured width, height, or both, leaving its other details alone.
+ * A measurement that is left out keeps whatever was recorded before.
+ */
+export async function setItemSize(id: string, size: { widthIn?: number; heightIn?: number }): Promise<void> {
+  const given = [size.widthIn, size.heightIn].filter((value) => value !== undefined);
+  if (given.length === 0 || !given.every((value) => value > 0)) {
+    throw new Error('A size needs a width or a height above zero.');
+  }
+  await db.transaction('rw', db.items, async () => {
+    const item = await db.items.get(id);
+    if (!item) throw new Error('That item no longer exists.');
+    await db.items.put({ ...item, details: { ...item.details, ...size } });
   });
 }
 

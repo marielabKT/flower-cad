@@ -1,4 +1,12 @@
-import type { ItemKind, Purchase } from '../domain/types';
+import type { DesignView, ItemKind, Purchase } from '../domain/types';
+
+export const viewLabels: Record<DesignView, string> = {
+  front: 'Front',
+  top: 'Top',
+  left: 'Left',
+  right: 'Right',
+  back: 'Back',
+};
 
 export const kindLabels: Record<ItemKind, { one: string; many: string }> = {
   flower: { one: 'Flower', many: 'Flowers' },

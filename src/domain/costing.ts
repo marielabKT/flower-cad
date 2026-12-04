@@ -1,4 +1,4 @@
-import type { Item, Piece, Purchase } from './types';
+import type { DesignView, Extra, Item, ItemKind, Piece, Purchase } from './types';
 
 type PurchaseAmounts = Pick<
   Purchase,
@@ -33,18 +33,14 @@ export function totalSpentCents(purchases: PurchaseAmounts[]): number {
   return purchases.reduce((sum, p) => sum + purchaseTotalCents(p), 0);
 }
 
-/** How many units of each item a set of pieces uses. A cut foam block counts as its fraction. */
-export function quantitiesByItem(pieces: Piece[]): Map<string, number> {
-  const quantities = new Map<string, number>();
-  for (const piece of pieces) {
-    quantities.set(piece.itemId, (quantities.get(piece.itemId) ?? 0) + (piece.fraction ?? 1));
-  }
-  return quantities;
-}
-
-export interface CostLine {
+export interface DesignCostLine {
   itemId: string;
+  /** Units counted toward the cost: what is drawn plus the extras. */
   quantity: number;
+  /** Units drawn in each view. A cut foam block counts as its fraction. */
+  byView: Partial<Record<DesignView, number>>;
+  /** Units from the extras list. */
+  extra: number;
   /** Null when the item has no purchases, so its cost is unknown. */
   unitCostCents: number | null;
   costCents: number;
@@ -52,27 +48,66 @@ export interface CostLine {
   excluded: boolean;
 }
 
-export interface ArrangementCost {
-  lines: CostLine[];
+export interface DesignCost {
+  lines: DesignCostLine[];
   totalCents: number;
+  /** Lines that should count but have no price yet, so the total is too low. */
+  unpriced: number;
 }
 
-export function arrangementCost(
-  pieces: Piece[],
-  items: Map<string, Pick<Item, 'reusable'>>,
+const kindOrder: ItemKind[] = ['receptacle', 'foam', 'flower'];
+
+/**
+ * What a design costs in materials.
+ *
+ * Flowers add up across views: the ones on the top are different stems from the ones on the
+ * front. A receptacle or foam block is the same object drawn again from another side, so it
+ * counts once: the most shown in any single view. Extras are added on top of what is drawn.
+ */
+export function designCost(
+  design: { pieces: Piece[]; extras?: Extra[]; includeReusable: boolean },
+  items: Map<string, Pick<Item, 'kind' | 'reusable'>>,
   unitCosts: Map<string, number | null>,
-  includeReusable: boolean,
-): ArrangementCost {
-  const lines: CostLine[] = [];
-  let totalCents = 0;
-  for (const [itemId, quantity] of quantitiesByItem(pieces)) {
-    const unitCostCents = unitCosts.get(itemId) ?? null;
-    const excluded = !includeReusable && (items.get(itemId)?.reusable ?? false);
-    const costCents = excluded ? 0 : Math.round(quantity * (unitCostCents ?? 0));
-    totalCents += costCents;
-    lines.push({ itemId, quantity, unitCostCents, costCents, excluded });
+): DesignCost {
+  const byItem = new Map<string, { byView: Partial<Record<DesignView, number>>; extra: number }>();
+  const entry = (itemId: string) => {
+    let found = byItem.get(itemId);
+    if (!found) {
+      found = { byView: {}, extra: 0 };
+      byItem.set(itemId, found);
+    }
+    return found;
+  };
+  for (const piece of design.pieces) {
+    if (!items.has(piece.itemId)) continue;
+    const view = piece.view ?? 'front';
+    const counts = entry(piece.itemId).byView;
+    counts[view] = (counts[view] ?? 0) + (piece.fraction ?? 1);
   }
-  return { lines, totalCents };
+  for (const extra of design.extras ?? []) {
+    if (items.has(extra.itemId)) entry(extra.itemId).extra += extra.quantity;
+  }
+
+  const lines: DesignCostLine[] = [];
+  let totalCents = 0;
+  let unpriced = 0;
+  for (const kind of kindOrder) {
+    for (const [itemId, { byView, extra }] of byItem) {
+      const item = items.get(itemId)!;
+      if (item.kind !== kind) continue;
+      const perView = Object.values(byView);
+      const drawn =
+        kind === 'flower' ? perView.reduce((sum, count) => sum + count, 0) : Math.max(0, ...perView);
+      const quantity = drawn + extra;
+      const unitCostCents = unitCosts.get(itemId) ?? null;
+      const excluded = !design.includeReusable && item.reusable;
+      const costCents = excluded ? 0 : Math.round(quantity * (unitCostCents ?? 0));
+      if (!excluded && unitCostCents === null) unpriced += 1;
+      totalCents += costCents;
+      lines.push({ itemId, quantity, byView, extra, unitCostCents, costCents, excluded });
+    }
+  }
+  return { lines, totalCents, unpriced };
 }
 
 export function formatCents(cents: number): string {

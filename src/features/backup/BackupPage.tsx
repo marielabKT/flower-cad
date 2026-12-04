@@ -13,6 +13,7 @@ import {
 } from '../../data/backup';
 import { getLastBackupAt, setLastBackupAt } from '../../data/preferences';
 import { formatDate } from '../../ui/labels';
+import { download } from '../../ui/share';
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -32,18 +33,6 @@ function localDate(isoTime: string): string {
   const month = String(time.getMonth() + 1).padStart(2, '0');
   const day = String(time.getDate()).padStart(2, '0');
   return formatDate(`${time.getFullYear()}-${month}-${day}`);
-}
-
-function download(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Give the browser a moment to start the download before the address is released.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export function BackupPage() {

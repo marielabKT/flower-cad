@@ -121,6 +121,22 @@ describe('deleteItem', () => {
     expect(await countDesignsUsing(rose.id)).toBe(0);
   });
 
+  it('counts a design that lists the item only as an extra', async () => {
+    const fern = await addItem({ kind: 'flower', name: 'Fern', details: {}, reusable: false });
+    await db.arrangements.add({
+      id: 'a2',
+      name: 'Bouquet',
+      pieces: [],
+      extras: [{ id: 'e1', itemId: fern.id, quantity: 5 }],
+      includeReusable: false,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    });
+    expect(await countDesignsUsing(fern.id)).toBe(1);
+    await deleteItem(fern.id);
+    expect((await db.arrangements.get('a2'))?.extras).toEqual([]);
+  });
+
   it('keeps the usage records of arrangements already made', async () => {
     const rose = await addItem({ kind: 'flower', name: 'Rose', details: {}, reusable: false });
     await db.usages.add({ id: 'u1', arrangementId: 'a1', itemId: rose.id, quantity: 3, unitCostCents: 130, date: '2026-12-01' });

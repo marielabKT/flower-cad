@@ -57,6 +57,14 @@ export function ItemPage() {
           {item.cutoutId ? 'Change cut-out' : 'Make cut-out'}
         </Link>
       )}
+      {item.photoId && (
+        <Link to={`/inventory/${item.id}/measure`} className="button wide">
+          Measure from photo
+        </Link>
+      )}
+      <Link to={`/inventory/${item.id}/ar`} className="button wide">
+        Measure with camera
+      </Link>
       {item.details.notes && <p>{item.details.notes}</p>}
 
       <dl className="stats">

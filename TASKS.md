@@ -34,26 +34,33 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] Camera capture: "Take photo" opens the phone's own camera
 - [x] Remove the photo background so the flower/vase becomes a clean cut-out
 - [x] Crop and straighten the cut-out (trimmed automatically; turn and straighten by hand)
+- [x] Measure an item in inches from its photo, using a reference object of known size
+- [x] Measure with the camera (AR ruler): built, but only tested against a stand-in on the PC
+- [ ] Try the AR ruler on my Samsung S26 against a tape measure and report how close it is
 - [ ] Touch-up brush to erase or restore parts the automatic cut-out got wrong
 - [ ] (Optional) AI suggests the flower name from the photo
 
 ## Phase 3 — Design canvas
 
-- [ ] New arrangement: pick a receptacle as the base
-- [ ] Place foam blocks in the receptacle
-- [ ] Drag flowers from inventory onto the canvas
-- [ ] Move, resize, rotate, and layer (send behind / bring in front)
-- [ ] Duplicate and delete pieces, undo / redo
-- [ ] Save, reopen, and copy arrangements
+- [x] New arrangement: pick a receptacle as the base
+- [x] Place foam blocks in the receptacle
+- [x] Drag flowers from inventory onto the canvas
+- [x] Move, resize, rotate, and layer (send behind / bring in front)
+- [x] Duplicate and delete pieces, undo / redo
+- [x] Save, reopen, and copy arrangements
+- [x] Canvas to scale: items with a size in inches are drawn at their real proportions
+- [ ] Choose the canvas size per design, for arrangements taller than 31 in
 
 ## Phase 4 — Arrangement cost
 
-- [ ] Running list of what is in the design: stems per flower, blocks, receptacle
-- [ ] Material cost total, updating live as I add or remove pieces
-- [ ] Partial foam blocks (half or quarter block)
-- [ ] Choose whether a reusable receptacle counts toward the cost
-- [ ] "I made this" button: subtract the used materials from stock
-- [ ] Share or export the design picture with the cost breakdown
+- [x] Views per design (Front, Top, Left, Right, Back), each with its own canvas
+- [x] Extras list for material used but not drawn
+- [x] Running list of what is in the design: stems per flower, blocks, receptacle
+- [x] Material cost total, updating live as I add or remove pieces
+- [x] Partial foam blocks (half or quarter block)
+- [x] Choose whether a reusable receptacle counts toward the cost
+- [x] "I made this" button: subtract the used materials from stock
+- [x] Share or export the design picture with the cost breakdown
 
 ## Phase 5 — Later ideas
 

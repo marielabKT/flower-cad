@@ -138,7 +138,10 @@ export function parseBackup(text: string): BackupFile {
       [p.packs, p.unitsPerPack, p.pricePerPackCents, p.taxRatePercent].every(isNumber),
   );
   rows(parsed.arrangements, (a) => isText(a.name) && Array.isArray(a.pieces));
-  rows(parsed.usages, (u) => isText(u.itemId) && isNumber(u.quantity) && isNumber(u.unitCostCents));
+  rows(
+    parsed.usages,
+    (u) => isText(u.itemId) && isNumber(u.quantity) && (u.unitCostCents === null || isNumber(u.unitCostCents)),
+  );
   rows(parsed.images, (image) => isText(image.type) && isText(image.base64));
 
   return parsed as unknown as BackupFile;

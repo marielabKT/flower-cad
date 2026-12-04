@@ -39,10 +39,15 @@ export interface Purchase {
   createdAt: string;
 }
 
+/** The sides an arrangement is designed from. Each has its own canvas. */
+export type DesignView = 'front' | 'top' | 'left' | 'right' | 'back';
+
 /** One thing placed on the design canvas. */
 export interface Piece {
   id: string;
   itemId: string;
+  /** Which side of the arrangement this piece is drawn on. Missing means the front. */
+  view?: DesignView;
   x: number;
   y: number;
   scale: number;
@@ -52,10 +57,19 @@ export interface Piece {
   fraction?: number;
 }
 
+/** Material used in an arrangement but not drawn on any view, such as greenery or filler. */
+export interface Extra {
+  id: string;
+  itemId: string;
+  quantity: number;
+}
+
 export interface Arrangement {
   id: string;
   name: string;
   pieces: Piece[];
+  /** Missing means none. */
+  extras?: Extra[];
   thumbnailId?: string;
   /** Reusable receptacles count toward this arrangement's cost. */
   includeReusable: boolean;
@@ -71,7 +85,8 @@ export interface Usage {
   arrangementId: string;
   itemId: string;
   quantity: number;
-  unitCostCents: number;
+  /** Null when the item had no purchases, so its cost was unknown. */
+  unitCostCents: number | null;
   date: string;
 }
 
