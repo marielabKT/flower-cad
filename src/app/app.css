@@ -614,25 +614,34 @@ h2 + .hint {
   color: #66736b;
 }
 
-/* The selected piece's quick actions, floating at the foot of the canvas so they are always in reach. */
+/* The selected piece's quick actions, pinned just above the tabs so they are always in reach. */
 .stage-bar {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(56px + env(safe-area-inset-bottom) + 10px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(22, 30, 26, 0.92);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  touch-action: auto;
+}
+
+.stage-bar-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 12px;
-  border-radius: 12px;
-  background: rgba(22, 30, 26, 0.88);
-  color: #ffffff;
-  touch-action: auto;
+  gap: 6px;
 }
 
 .stage-bar-text {
   flex: 1;
   min-width: 0;
+  padding-left: 8px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -642,10 +651,21 @@ h2 + .hint {
 .stage-bar .button {
   flex: none;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 12px;
   background: #ffffff;
   color: #1c211e;
   border-color: #ffffff;
+}
+
+.stage-bar .button.grow {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 0.9rem;
+}
+
+.stage-bar .button:disabled {
+  opacity: 0.45;
 }
 
 .stage-bar .button.icon {
@@ -663,6 +683,11 @@ h2 + .hint {
   background: #b3261e;
   border-color: #b3261e;
   color: #ffffff;
+}
+
+/* Room to scroll the tool panel's last controls out from under the bar. */
+.designer {
+  padding-bottom: 110px;
 }
 
 .piece {

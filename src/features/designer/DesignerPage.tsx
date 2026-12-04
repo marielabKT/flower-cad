@@ -599,11 +599,17 @@ function Designer({
           );
         })}
         {selected && selectedItem && !locked && (
-          // Floats over the canvas, since the tool panel below it is off screen on a phone.
-          // Taps on it must not reach the canvas, which would take them for a tap on a piece.
-          <div className="stage-bar" onPointerDown={(event) => event.stopPropagation()}>
+          // Pinned just above the tabs, since the canvas can be taller than a phone screen and the
+          // tool panel below it is out of reach. Taps on it must not reach the canvas, which would
+          // take them for a tap on a piece.
+          <div
+            className="stage-bar"
+            role="group"
+            aria-label={`${selectedItem.name} quick actions`}
+            onPointerDown={(event) => event.stopPropagation()}
+          >
             {confirmingDelete ? (
-              <>
+              <div className="stage-bar-row">
                 <span className="stage-bar-text">Take this {selectedItem.name} off?</span>
                 <button type="button" className="button" onClick={() => setConfirmingDelete(false)}>
                   Keep it
@@ -618,40 +624,60 @@ function Designer({
                 >
                   Yes, delete
                 </button>
-              </>
+              </div>
             ) : (
               <>
-                <span className="stage-bar-text">{selectedItem.name}</span>
-                <button
-                  type="button"
-                  className="button icon"
-                  aria-label="Turn left"
-                  onClick={() => apply((pieces) => changePiece(pieces, selected.id, { rotation: selected.rotation - TURN_STEP }))}
-                >
-                  ⟲
-                </button>
-                <button
-                  type="button"
-                  className="button icon"
-                  aria-label="Turn right"
-                  onClick={() => apply((pieces) => changePiece(pieces, selected.id, { rotation: selected.rotation + TURN_STEP }))}
-                >
-                  ⟳
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    const id = newId();
-                    apply((pieces) => duplicatePiece(pieces, selected.id, id));
-                    select(id);
-                  }}
-                >
-                  Duplicate
-                </button>
-                <button type="button" className="button danger-outline" onClick={() => setConfirmingDelete(true)}>
-                  Delete
-                </button>
+                <div className="stage-bar-row">
+                  <span className="stage-bar-text">{selectedItem.name}</span>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => {
+                      const id = newId();
+                      apply((pieces) => duplicatePiece(pieces, selected.id, id));
+                      select(id);
+                    }}
+                  >
+                    Duplicate
+                  </button>
+                  <button type="button" className="button danger-outline" onClick={() => setConfirmingDelete(true)}>
+                    Delete
+                  </button>
+                </div>
+                <div className="stage-bar-row">
+                  <button
+                    type="button"
+                    className="button icon"
+                    aria-label="Turn left"
+                    onClick={() => apply((pieces) => changePiece(pieces, selected.id, { rotation: selected.rotation - TURN_STEP }))}
+                  >
+                    ⟲
+                  </button>
+                  <button
+                    type="button"
+                    className="button icon"
+                    aria-label="Turn right"
+                    onClick={() => apply((pieces) => changePiece(pieces, selected.id, { rotation: selected.rotation + TURN_STEP }))}
+                  >
+                    ⟳
+                  </button>
+                  <button
+                    type="button"
+                    className="button grow"
+                    disabled={stackIndex <= 0}
+                    onClick={() => apply((pieces) => shiftLayer(pieces, selected.id, -1))}
+                  >
+                    Send back
+                  </button>
+                  <button
+                    type="button"
+                    className="button grow"
+                    disabled={stackIndex === shown.length - 1}
+                    onClick={() => apply((pieces) => shiftLayer(pieces, selected.id, 1))}
+                  >
+                    Bring forward
+                  </button>
+                </div>
               </>
             )}
           </div>
