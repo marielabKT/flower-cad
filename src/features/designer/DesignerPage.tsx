@@ -595,10 +595,6 @@ function Designer({
         })}
       </div>
 
-      <p className="hint scale-note">
-        Each grid square is {GRID_INCHES} in. Items with a size are drawn to scale.
-      </p>
-
       {!locked && view !== 'front' && shown.length === 0 && frontBase && (
         <button
           type="button"
@@ -616,6 +612,48 @@ function Designer({
       {selected && selectedItem ? (
         <div className="piece-tools" role="group" aria-label={`${selectedItem.name} controls`}>
           <div className="item-name">{selectedItem.name}</div>
+          <div className="tool-grid">
+            <button
+              type="button"
+              className="button"
+              disabled={stackIndex <= 0}
+              onClick={() => apply((pieces) => shiftLayer(pieces, selected.id, -1))}
+            >
+              Send back
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={stackIndex === shown.length - 1}
+              onClick={() => apply((pieces) => shiftLayer(pieces, selected.id, 1))}
+            >
+              Bring forward
+            </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                const id = newId();
+                apply((pieces) => duplicatePiece(pieces, selected.id, id));
+                select(id);
+              }}
+            >
+              Duplicate
+            </button>
+            <button
+              type="button"
+              className="button danger-outline"
+              onClick={() => {
+                apply((pieces) => removePiece(pieces, selected.id));
+                select(null);
+              }}
+            >
+              Delete
+            </button>
+          </div>
+          <p className="hint">
+            Bring forward puts this piece on top of the ones it overlaps. Send back puts it behind them.
+          </p>
           <label className="field">
             <span>
               Size: {Math.round(selected.scale * 100)}%
@@ -689,45 +727,6 @@ function Designer({
               </div>
             </div>
           )}
-          <div className="tool-grid">
-            <button
-              type="button"
-              className="button"
-              disabled={stackIndex <= 0}
-              onClick={() => apply((pieces) => shiftLayer(pieces, selected.id, -1))}
-            >
-              Send back
-            </button>
-            <button
-              type="button"
-              className="button"
-              disabled={stackIndex === shown.length - 1}
-              onClick={() => apply((pieces) => shiftLayer(pieces, selected.id, 1))}
-            >
-              Bring forward
-            </button>
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                const id = newId();
-                apply((pieces) => duplicatePiece(pieces, selected.id, id));
-                select(id);
-              }}
-            >
-              Duplicate
-            </button>
-            <button
-              type="button"
-              className="button danger-outline"
-              onClick={() => {
-                apply((pieces) => removePiece(pieces, selected.id));
-                select(null);
-              }}
-            >
-              Remove
-            </button>
-          </div>
         </div>
       ) : (
         shown.length > 0 &&
@@ -738,6 +737,10 @@ function Designer({
           </p>
         )
       )}
+
+      <p className="hint scale-note">
+        Each grid square is {GRID_INCHES} in. Items with a size are drawn to scale.
+      </p>
 
       {madeAt !== undefined ? (
         <MadePanel

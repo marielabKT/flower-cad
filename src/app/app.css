@@ -805,7 +805,10 @@ h2 + .hint {
 }
 
 .designer .scale-note {
-  margin: -6px 0 0;
+  font-size: 0.8rem;
+}
+
+.piece-tools .hint {
   font-size: 0.8rem;
 }
 
