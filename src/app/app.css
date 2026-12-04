@@ -1039,3 +1039,23 @@ h2 + .hint {
   text-align: center;
   opacity: 0.9;
 }
+
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  padding-top: calc(8px + env(safe-area-inset-top));
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.update-banner .button {
+  min-height: 40px;
+}
+
+.flush-top {
+  margin: -8px 0 0;
+}

@@ -5,6 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   // Relative paths so the built app works from a GitHub Pages sub-folder.
   base: './',
+  // Shown on the Backup tab, so it is possible to tell which release a phone is running.
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     {
@@ -19,6 +21,9 @@ export default defineConfig({
     },
     VitePWA({
       registerType: 'autoUpdate',
+      // src/app/update.ts registers the service worker, so it can switch to a new release
+      // as soon as one arrives instead of two page loads later.
+      injectRegister: null,
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       workbox: {
         // The cut-out tool's code is large and only needed on the cut-out screen, so it is

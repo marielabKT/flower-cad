@@ -11,6 +11,7 @@ import {
   type BackupCounts,
   type BackupFile,
 } from '../../data/backup';
+import { BUILD_TIME, checkForUpdate } from '../../app/update';
 import { getLastBackupAt, setLastBackupAt } from '../../data/preferences';
 import { formatDate } from '../../ui/labels';
 import { download } from '../../ui/share';
@@ -35,6 +36,13 @@ function localDate(isoTime: string): string {
   return formatDate(`${time.getFullYear()}-${month}-${day}`);
 }
 
+/** A build time shown in the phone's own time zone, like "Dec 4, 2026, 3:12 PM". */
+function releasedAt(isoTime: string): string {
+  const time = new Date(isoTime);
+  if (Number.isNaN(time.getTime())) return 'at an unknown time';
+  return time.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
 export function BackupPage() {
   const current = useLiveQuery(countCurrent);
   const [lastBackupAt, setLastBackup] = useState(getLastBackupAt);
@@ -42,6 +50,8 @@ export function BackupPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState<BackupFile | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [updateNote, setUpdateNote] = useState('');
 
   async function onSave() {
     setBusy(true);
@@ -166,6 +176,32 @@ export function BackupPage() {
           />
         </label>
       )}
+
+      <h2>App version</h2>
+      <p className="muted flush-top">Released {releasedAt(BUILD_TIME)}</p>
+      {updateNote && (
+        <p className="success" role="status">
+          {updateNote}
+        </p>
+      )}
+      <button
+        type="button"
+        className="button"
+        disabled={checking}
+        onClick={async () => {
+          setChecking(true);
+          setUpdateNote('');
+          const found = await checkForUpdate();
+          setUpdateNote(
+            found
+              ? 'A newer version was found. The app will switch to it in a moment.'
+              : 'This is the newest version, or there is no internet to check.',
+          );
+          setChecking(false);
+        }}
+      >
+        {checking ? 'Checking…' : 'Check for a new version'}
+      </button>
     </div>
   );
 }

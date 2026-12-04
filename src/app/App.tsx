@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { AddItemPage, EditItemPage } from '../features/inventory/ItemFormPage';
 import { ItemPage } from '../features/inventory/ItemPage';
@@ -7,6 +8,7 @@ import { DesignerPage } from '../features/designer/DesignerPage';
 import { DesignsPage } from '../features/designer/DesignsPage';
 import { SpendingPage } from '../features/costing/SpendingPage';
 import { BackupPage } from '../features/backup/BackupPage';
+import { applyUpdate, onUpdateWaiting } from './update';
 import { ArMeasurePage } from '../features/scan/ArMeasurePage';
 import { CutoutPage } from '../features/scan/CutoutPage';
 import { MeasurePage } from '../features/scan/MeasurePage';
@@ -19,8 +21,19 @@ const tabs = [
 ];
 
 export function App() {
+  const [updateWaiting, setUpdateWaiting] = useState(false);
+  useEffect(() => onUpdateWaiting(() => setUpdateWaiting(true)), []);
+
   return (
     <div className="shell">
+      {updateWaiting && (
+        <div className="update-banner" role="status">
+          <span>A new version is ready.</span>
+          <button type="button" className="button" onClick={applyUpdate}>
+            Update now
+          </button>
+        </div>
+      )}
       <main className="content">
         <Routes>
           <Route path="/inventory" element={<InventoryPage />} />
