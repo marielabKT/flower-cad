@@ -3,7 +3,20 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../src/data/db';
 import { addItem, getItem, setItemSize } from '../src/data/items';
 import { BASE_SIDE, CANVAS, UNITS_PER_INCH, isMeasured, naturalSide, pictureSize, pieceSide } from '../src/domain/design';
-import { REFERENCES, measureBox, roundToTenth } from '../src/domain/measure';
+import {
+  MIN_CROP_SIDE,
+  REFERENCES,
+  WHOLE_PHOTO,
+  clampToCrop,
+  cropAround,
+  cropFromCorners,
+  fromCropped,
+  measureBox,
+  roundToTenth,
+  toCropped,
+  type Crop,
+  type Point,
+} from '../src/domain/measure';
 
 describe('measuring from a photo', () => {
   // A 3000 x 4000 photo. A credit card (3.37 in) lies across 674 px, so 200 px is one inch.
@@ -148,5 +161,79 @@ describe('setItemSize', () => {
     await expect(setItemSize(item.id, { widthIn: 5, heightIn: NaN })).rejects.toThrow();
     await expect(setItemSize('missing', { widthIn: 5, heightIn: 5 })).rejects.toThrow();
     expect((await getItem(item.id))?.details).toEqual({});
+  });
+});
+
+describe('cropping the photo while measuring', () => {
+  it('makes a crop from two corners, whichever way round they are dragged', () => {
+    const expectCrop = (crop: Crop) => {
+      expect(crop.x).toBeCloseTo(0.2);
+      expect(crop.y).toBeCloseTo(0.1);
+      expect(crop.width).toBeCloseTo(0.5);
+      expect(crop.height).toBeCloseTo(0.6);
+    };
+    expectCrop(cropFromCorners({ x: 0.2, y: 0.1 }, { x: 0.7, y: 0.7 }));
+    expectCrop(cropFromCorners({ x: 0.7, y: 0.7 }, { x: 0.2, y: 0.1 }));
+    expectCrop(cropFromCorners({ x: 0.7, y: 0.1 }, { x: 0.2, y: 0.7 }));
+  });
+
+  it('keeps a crop inside the photo and no thinner than the minimum', () => {
+    expect(cropFromCorners({ x: -0.3, y: -0.3 }, { x: 1.4, y: 1.4 })).toEqual(WHOLE_PHOTO);
+    const thin = cropFromCorners({ x: 0.5, y: 0.5 }, { x: 0.5, y: 0.5 });
+    expect(thin.width).toBe(MIN_CROP_SIDE);
+    expect(thin.height).toBe(MIN_CROP_SIDE);
+    const edge = cropFromCorners({ x: 1, y: 1 }, { x: 1, y: 1 });
+    expect(edge.x + edge.width).toBeCloseTo(1);
+    expect(edge.y + edge.height).toBeCloseTo(1);
+  });
+
+  it('starts a crop just around the handles, with a margin', () => {
+    const crop = cropAround([{ x: 0.3, y: 0.2 }, { x: 0.6, y: 0.7 }, { x: 0.4, y: 0.9 }], 0.05);
+    expect(crop.x).toBeCloseTo(0.25);
+    expect(crop.y).toBeCloseTo(0.15);
+    expect(crop.width).toBeCloseTo(0.4);
+    expect(crop.height).toBeCloseTo(0.8);
+    expect(cropAround([{ x: 0.02, y: 0.5 }], 0.1).x).toBe(0);
+    expect(cropAround([])).toEqual(WHOLE_PHOTO);
+  });
+
+  it('maps spots between the whole photo and the crop, and back', () => {
+    const crop = { x: 0.2, y: 0.1, width: 0.5, height: 0.6 };
+    const expectPoint = (point: Point, x: number, y: number) => {
+      expect(point.x).toBeCloseTo(x);
+      expect(point.y).toBeCloseTo(y);
+    };
+    expectPoint(toCropped({ x: 0.45, y: 0.4 }, crop), 0.5, 0.5);
+    expectPoint(fromCropped({ x: 0.5, y: 0.5 }, crop), 0.45, 0.4);
+    expectPoint(toCropped({ x: 0.2, y: 0.1 }, crop), 0, 0);
+    const original = { x: 0.31, y: 0.66 };
+    const back = fromCropped(toCropped(original, crop), crop);
+    expect(back.x).toBeCloseTo(original.x);
+    expect(back.y).toBeCloseTo(original.y);
+    expect(toCropped({ x: 0.5, y: 0.5 }, WHOLE_PHOTO)).toEqual({ x: 0.5, y: 0.5 });
+  });
+
+  it('pulls a handle that is outside the crop to its nearest edge', () => {
+    const crop = { x: 0.2, y: 0.1, width: 0.5, height: 0.6 };
+    expect(clampToCrop({ x: 0.05, y: 0.95 }, crop)).toEqual({ x: 0.2, y: 0.7 });
+    expect(clampToCrop({ x: 0.3, y: 0.3 }, crop)).toEqual({ x: 0.3, y: 0.3 });
+  });
+
+  it('does not change the measurement: the crop only changes what is shown', () => {
+    const photo = { imageWidth: 3000, imageHeight: 4000 };
+    const points = {
+      refA: { x: 0.1, y: 0.9 },
+      refB: { x: 0.1 + 674 / 3000, y: 0.9 },
+      boxA: { x: 0.3, y: 0.2 },
+      boxB: { x: 0.3 + 800 / 3000, y: 0.2 + 1800 / 4000 },
+    };
+    const crop = cropAround(Object.values(points));
+    // What the screen does: show each handle within the crop, then read it back when dragged.
+    const shown = Object.fromEntries(
+      Object.entries(points).map(([name, point]) => [name, fromCropped(toCropped(point, crop), crop)]),
+    ) as typeof points;
+    const size = measureBox({ ...photo, ...shown, referenceInches: 3.37 })!;
+    expect(size.widthIn).toBeCloseTo(4);
+    expect(size.heightIn).toBeCloseTo(9);
   });
 });

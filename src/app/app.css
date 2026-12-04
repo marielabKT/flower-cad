@@ -862,6 +862,27 @@ h2 + .hint {
   vector-effect: non-scaling-stroke;
 }
 
+/* Zoomed in: the frame takes the crop's shape and the photo is enlarged and shifted inside it. */
+.measure-frame.cropped img {
+  max-width: none;
+}
+
+.crop-word {
+  color: #1f5fa8;
+}
+
+.measure-frame .crop-shade {
+  fill: rgba(0, 0, 0, 0.45);
+}
+
+.measure-frame .crop-box {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
 /* A large area to grab, with a small ring marking the exact spot so the finger does not hide it. */
 .handle {
   position: absolute;
@@ -891,6 +912,10 @@ h2 + .hint {
 
 .handle.item::after {
   background: #2f6b4f;
+}
+
+.handle.crop::after {
+  background: #1f5fa8;
 }
 
 .handle:focus-visible {
