@@ -596,6 +596,48 @@ function Designer({
             </div>
           );
         })}
+        {selected && selectedItem && !locked && (
+          // Floats over the canvas, since the tool panel below it is off screen on a phone.
+          // Taps on it must not reach the canvas, which would take them for a tap on a piece.
+          <div className="stage-bar" onPointerDown={(event) => event.stopPropagation()}>
+            {confirmingDelete ? (
+              <>
+                <span className="stage-bar-text">Take this {selectedItem.name} off?</span>
+                <button type="button" className="button" onClick={() => setConfirmingDelete(false)}>
+                  Keep it
+                </button>
+                <button
+                  type="button"
+                  className="button danger"
+                  onClick={() => {
+                    apply((pieces) => removePiece(pieces, selected.id));
+                    select(null);
+                  }}
+                >
+                  Yes, delete
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="stage-bar-text">{selectedItem.name}</span>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => {
+                    const id = newId();
+                    apply((pieces) => duplicatePiece(pieces, selected.id, id));
+                    select(id);
+                  }}
+                >
+                  Duplicate
+                </button>
+                <button type="button" className="button danger-outline" onClick={() => setConfirmingDelete(true)}>
+                  Delete
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {!locked && view !== 'front' && shown.length === 0 && frontBase && (
