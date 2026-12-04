@@ -49,6 +49,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] Move, resize, rotate, and layer (send behind / bring in front)
 - [x] Duplicate and delete pieces, undo / redo
 - [x] Save, reopen, and copy arrangements
+- [x] Remove designs, from the list or from inside the design
 - [x] Canvas to scale: items with a size in inches are drawn at their real proportions
 - [ ] Choose the canvas size per design, for arrangements taller than 31 in
 

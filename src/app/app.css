@@ -529,6 +529,27 @@ h2 + .hint {
   margin-top: 16px;
 }
 
+/* Removing designs from the list: the row's text takes the room and a small Delete sits at the end. */
+.item-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.button.compact {
+  min-height: 40px;
+  padding: 0 14px;
+  flex: none;
+}
+
+.confirm.inset {
+  margin: 0 12px 12px;
+}
+
+.button.spaced-top {
+  width: 100%;
+  margin-top: 16px;
+}
+
 .designer {
   display: flex;
   flex-direction: column;
