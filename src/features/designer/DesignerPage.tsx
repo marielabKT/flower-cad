@@ -52,7 +52,7 @@ import { canShareFiles, download, shareFile } from '../../ui/share';
 import { useLoaded } from '../../ui/useLoaded';
 import { CostPanel } from './CostPanel';
 import { renderExport, toPng, viewWidth } from './exportPicture';
-import { ItemPicker } from './ItemPicker';
+import { ItemPicker, type Pick } from './ItemPicker';
 import { MadePanel, MakePanel } from './MakePanel';
 import { canvasToBlob, renderDesign } from './renderDesign';
 import { useDesignImages } from './useDesignImages';
@@ -385,13 +385,32 @@ function Designer({
     gesture.current = null;
   }
 
-  function pickItem(item: Item) {
-    const id = newId();
+  /** Adds everything chosen in the picker as one undo step, and selects the last piece placed. */
+  function addPicks(picks: Pick[]) {
+    const chosen = picks.filter((pick) => pick.count > 0);
+    if (chosen.length === 0) return;
     if (picker === 'extra') {
-      applyExtras((current) => addExtra(current, item.id, id));
+      applyExtras((current) => {
+        let extras = current;
+        for (const { item, count } of chosen) {
+          for (let n = 0; n < count; n += 1) extras = addExtra(extras, item.id, newId());
+        }
+        return extras;
+      });
     } else {
-      apply((pieces) => placeNew(pieces, item.id, item.kind, id, viewRef.current));
-      select(id);
+      const placed: string[] = [];
+      apply((current) => {
+        let pieces = current;
+        for (const { item, count } of chosen) {
+          for (let n = 0; n < count; n += 1) {
+            const id = newId();
+            placed.push(id);
+            pieces = placeNew(pieces, item.id, item.kind, id, viewRef.current);
+          }
+        }
+        return pieces;
+      });
+      select(placed[placed.length - 1] ?? null);
     }
     setPicker(null);
   }
@@ -968,7 +987,7 @@ function Designer({
                 ? 'Start with the receptacle, then add foam and flowers.'
                 : undefined
           }
-          onPick={pickItem}
+          onAdd={addPicks}
           onClose={() => setPicker(null)}
         />
       )}
